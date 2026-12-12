@@ -195,39 +195,52 @@ export default function Dashboard() {
       {error && <div className="alert alert-error">{error}</div>}
       {message && <div className="alert alert-success">{message}</div>}
 
-      <section className="stats-grid">
-        <StatCard
-          icon={<Activity />}
-          label="Total readings"
-          value={summary.count}
-          suffix=""
-          color="blue"
-        />
+      
+      <section className="day-overview">
+        <div className="day-overview-heading">
+          <div>
+            <span className="eyebrow">YOUR SELECTED DAY</span>
+            <h2>Daily progress</h2>
+            <p>{readings.length} of 4 reading slots recorded</p>
+          </div>
 
-        <StatCard
-          icon={<TrendingUp />}
-          label="Highest reading"
-          value={summary.highest ?? "—"}
-          suffix={summary.highest === null ? "" : "mg/dL"}
-          color="orange"
-        />
+          <div className="progress-number">
+            {readings.length}<span>/4</span>
+          </div>
+        </div>
 
-        <StatCard
-          icon={<TrendingDown />}
-          label="Lowest reading"
-          value={summary.lowest ?? "—"}
-          suffix={summary.lowest === null ? "" : "mg/dL"}
-          color="green"
-        />
+        <div className="slot-progress">
+          {Object.keys(SLOTS).map((slot) => (
+            <div
+              key={slot}
+              className={
+                readings.some((r) => r.time_slot === slot)
+                  ? "progress-segment completed"
+                  : "progress-segment"
+              }
+            />
+          ))}
+        </div>
 
-        <StatCard
-          icon={<Droplets />}
-          label="Average reading"
-          value={summary.average ?? "—"}
-          suffix={summary.average === null ? "" : "mg/dL"}
-          color="purple"
-        />
+        <div className="metric-strip">
+          <div>
+            <span>Highest</span>
+            <strong>{summary.highest ?? "—"}</strong>
+            <small>mg/dL</small>
+          </div>
+          <div>
+            <span>Average</span>
+            <strong>{summary.average ?? "—"}</strong>
+            <small>mg/dL</small>
+          </div>
+          <div>
+            <span>Lowest</span>
+            <strong>{summary.lowest ?? "—"}</strong>
+            <small>mg/dL</small>
+          </div>
+        </div>
       </section>
+
 
       <section className="dashboard-grid">
         <div className="panel">
@@ -326,41 +339,65 @@ export default function Dashboard() {
               <p>Add your first glucose reading for this date.</p>
             </div>
           ) : (
+            
             <div className="reading-list">
-              {readings.map((reading) => (
-                <div className="reading-item" key={reading.id}>
-                  <div className="reading-dot" />
+              {Object.entries(SLOTS).map(([slot, label], index) => {
+                const reading = readings.find(
+                  (item) => item.time_slot === slot
+                );
 
-                  <div className="reading-info">
-                    <strong>{SLOTS[reading.time_slot]}</strong>
-                    <span>
-                      {String(reading.reading_date).slice(0, 10)}
-                    </span>
-                  </div>
-
-                  <div className="reading-value">
-                    <strong>{reading.glucose_value}</strong>
-                    <span>mg/dL</span>
-                  </div>
-
-                  <button
-                    className="icon-button"
-                    title="Edit"
-                    onClick={() => handleEdit(reading)}
+                return (
+                  <div
+                    className={`timeline-item ${
+                      reading ? "recorded" : "pending"
+                    }`}
+                    key={slot}
                   >
-                    <Pencil size={17} />
-                  </button>
+                    <div className="timeline-number">
+                      {String(index + 1).padStart(2, "0")}
+                    </div>
 
-                  <button
-                    className="icon-button danger-icon"
-                    title="Delete"
-                    onClick={() => handleDelete(reading.id)}
-                  >
-                    <Trash2 size={17} />
-                  </button>
-                </div>
-              ))}
+                    <div className="timeline-info">
+                      <strong>{label}</strong>
+                      <span>
+                        {reading ? "Reading recorded" : "No reading recorded"}
+                      </span>
+                    </div>
+
+                    <div className="timeline-value">
+                      {reading ? (
+                        <>
+                          <strong>{reading.glucose_value}</strong>
+                          <span>mg/dL</span>
+                        </>
+                      ) : (
+                        <span className="pending-label">Pending</span>
+                      )}
+                    </div>
+
+                    <button
+                      className="slot-action"
+                      onClick={() => {
+                        if (reading) {
+                          handleEdit(reading);
+                        } else {
+                          setEditingId(null);
+                          setForm({
+                            reading_date: date,
+                            time_slot: slot,
+                            glucose_value: "",
+                          });
+                          window.scrollTo({ top: 0, behavior: "smooth" });
+                        }
+                      }}
+                    >
+                      {reading ? "Edit" : "Add"}
+                    </button>
+                  </div>
+                );
+              })}
             </div>
+
           )}
         </div>
       </section>
