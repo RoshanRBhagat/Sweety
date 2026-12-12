@@ -103,8 +103,8 @@ Install the following before running the application:
 ### 1. Clone the repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-cd Sweety-Blood-Glucose-Tracker
+git clone https://github.com/RoshanRBhagat/Sweety.git
+cd Sweety
 ```
 
 ### 2. Install backend dependencies
